@@ -1,36 +1,116 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DevFolio
 
-## Getting Started
+Portfolio automático para developers. Conecta tu GitHub y obtén un portfolio profesional impresionante que se actualiza solo.
 
-First, run the development server:
+## Stack
+
+- **Frontend**: Next.js 16 + React + TypeScript + Tailwind CSS
+- **Backend**: Next.js API Routes
+- **Base de datos**: Supabase (PostgreSQL)
+- **Autenticación**: GitHub OAuth
+- **Pagos**: Stripe
+- **Hosting**: Vercel (free tier)
+
+## Requisitos
+
+- Node.js 18+
+- Cuenta gratuita en [Supabase](https://supabase.com)
+- Cuenta gratuita en [Stripe](https://stripe.com)
+- GitHub OAuth App registrada
+
+## Setup
+
+### 1. Clonar e instalar
+
+```bash
+git clone <repo> devfolio
+cd devfolio
+npm install
+```
+
+### 2. Configurar Supabase
+
+1. Crea un proyecto en [Supabase](https://supabase.com)
+2. Ve a SQL Editor y pega el contenido de `supabase-schema.sql`
+3. Ve a Project Settings > API y copia:
+   - `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
+   - `anon public key` → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `service_role key` → `SUPABASE_SERVICE_ROLE_KEY`
+
+### 3. Configurar GitHub OAuth
+
+1. Ve a GitHub Settings > Developer settings > OAuth Apps > New OAuth App
+2. Homepage URL: `http://localhost:3000`
+3. Authorization callback URL: `http://localhost:3000/api/auth/callback`
+4. Copia `Client ID` → `GITHUB_CLIENT_ID`
+5. Genera y copia `Client Secret` → `GITHUB_CLIENT_SECRET`
+
+### 4. Configurar Stripe
+
+1. Crea una cuenta en [Stripe](https://stripe.com)
+2. Ve a Products > Add Product y crea 3 productos:
+   - Pro Monthly: $5/mes
+   - Pro Yearly: $49/año
+   - Lifetime: $79 (one-time)
+3. Copia los Price IDs
+4. Ve a Developers > API Keys y copia `Secret Key` → `STRIPE_SECRET_KEY`
+5. Ve a Developers > Webhooks > Add endpoint:
+   - URL: `http://localhost:3000/api/stripe/webhook`
+   - Events: `checkout.session.completed`, `customer.subscription.deleted`
+   - Copia el `Signing secret` → `STRIPE_WEBHOOK_SECRET`
+
+### 5. Variables de entorno
+
+Copia `.env.local.example` a `.env.local` y completa todas las variables.
+
+### 6. Ejecutar
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre `http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Estructura del proyecto
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+├── app/
+│   ├── page.tsx              # Landing page
+│   ├── [username]/page.tsx   # Portfolio público (SSR)
+│   ├── dashboard/            # Panel de control (protegido)
+│   └── api/                  # API routes
+├── components/
+│   ├── landing/              # Componentes de landing page
+│   ├── portfolio/            # Portfolio themes, sections, shared
+│   └── ui/                   # Componentes reutilizables
+├── lib/                      # Utilidades (supabase, stripe, github)
+└── middleware.ts             # Protección de rutas
+```
 
-## Learn More
+## Planes
 
-To learn more about Next.js, take a look at the following resources:
+| Feature | Free | Pro ($5/mes) | Lifetime ($79) |
+|---------|------|--------------|-----------------|
+| Tema Cosmic | ✅ | ✅ | ✅ |
+| Tema Minimal | - | ✅ | ✅ |
+| Tema Bold | - | ✅ | ✅ |
+| Subdominio | ✅ | ✅ | ✅ |
+| Dominio personalizado | - | ✅ | ✅ |
+| Proyectos | 3 | Ilimitados | Ilimitados |
+| AI bio | - | ✅ | ✅ |
+| Export PDF | - | ✅ | ✅ |
+| Analytics | - | ✅ | ✅ |
+| Sin marca | - | ✅ | ✅ |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Despliegue
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Sube a GitHub
+2. Conecta con [Vercel](https://vercel.com) (importa el repo)
+3. Agrega todas las variables de entorno en Vercel
+4. Actualiza las URLs en GitHub OAuth y Stripe webhooks con la URL de producción
+5. Deploy automático en cada push
 
-## Deploy on Vercel
+## Licencia
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT
